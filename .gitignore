@@ -1,0 +1,89 @@
+# ==========================================
+# Raw & Processed Data (Never commit to Git)
+# ==========================================
+# Keep folder structure via .gitkeep, ignore all actual data files
+**/data/raw/*
+!**/data/raw/.gitkeep
+**/data/processed/*
+!**/data/processed/.gitkeep
+**/data/cache/*
+!**/data/cache/.gitkeep
+
+# Generated HTML reports containing embedded business figures
+apps/*/src/dashboard.html
+apps/*/src/presentation.html
+
+# Common raw data & report formats
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.parquet
+*.feather
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+*.pptx
+*.ppt
+*.docx
+*.doc
+
+# ==========================================
+# Secrets, Credentials & Environment
+# ==========================================
+**/site_password.txt
+myselect-traffic-activity/
+Start-mySelect.cmd
+.env
+.env.*
+!.env.example
+*credentials*.json
+*token*.json
+*secret*.json
+service-account*.json
+*.pem
+*.key
+
+# ==========================================
+# OS & Editor Files
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ==========================================
+# Node / Web / Frontend
+# ==========================================
+node_modules/
+dist/
+build/
+.next/
+.vite/
+.cache/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
