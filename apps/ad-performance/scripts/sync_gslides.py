@@ -217,8 +217,9 @@ def build_batch_ops(data, slide_ids):
         })
         ops.append({
             "op": "add-textbox", "slide": s1, "text": v,
-            "x": cx + 10, "y": 274, "width": 130, "height": 32,
-            "font_size": 18, "bold": True, "color": "#FFFFFF", "font_family": FONT,
+            "x": cx + 8, "y": 272, "width": 134, "height": 34,
+            "font_size": 13.5 if len(v) > 10 else 18, "bold": True, "color": "#FFFFFF",
+            "font_family": FONT, "content_alignment": "MIDDLE",
         })
     add_footer(ops, s1, f"彙整：Vivian｜自動同步自 Google Drive「廣告成效dashboard」｜更新時間：{data['generated_at']}", 1, dark=True)
     ops.append({"op": "set-notes", "slide": s1, "text": "2026 全年品牌廣告投放與成效總覽封面，由自動化腳本同步自 Google Drive 最新資料。"})
@@ -236,8 +237,8 @@ def build_batch_ops(data, slide_ids):
 
     src_notes = {
         "momo RMN": "主力營收引擎，站內高轉換收割",
-        "廣代 TAmedia": "CPAS 導流（THREE/AESTURA）+ 3COINS 曝光",
-        "Meta 廣告": "雙11 特福代操導流 + SNOWS 快閃曝光",
+        "廣代 TAmedia": "THREE/AESTURA CPAS + 3COINS 曝光",
+        "Meta 廣告": "雙11 特福代操 + SNOWS 快閃曝光",
     }
     src_rows = [
         [s["source_group"], fmt_curr(s["spend"]), f"{s['spend_share']:.1f}%", fmt_curr(s["gmv"]),
@@ -247,14 +248,14 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s2, "TBL_SRC",
         ["廣告來源", "總花費", "花費占比", "營收 GMV", "GMV 占比", "ROAS", "管道定位"],
-        src_rows, x=30, y=156, w=660, h=135, font_size=9.5,
+        src_rows, x=30, y=148, w=660, h=122, font_size=8.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s2,
         "text": f"📌 重點摘要：momo RMN 佔全年總花費 {by_source[0]['spend_share']:.1f}%，貢獻 {by_source[0]['gmv_share']:.1f}% 營收（ROAS {by_source[0]['roas']:.2f}）；廣代 TAmedia（{by_source[1]['spend_share']:.1f}%）與 Meta 廣告（{by_source[2]['spend_share']:.1f}%）以站外導流、拉新與大檔曝光為主。",
-        "x": 30, "y": 310, "width": 660, "height": 56,
-        "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF",
-        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 135,
+        "x": 30, "y": 322, "width": 660, "height": 50,
+        "font_size": 9.5, "color": "#1E293B", "background_color": "#EFF6FF",
+        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 125,
     })
     add_footer(ops, s2, "2026 品牌廣告投放與成效總覽", 2)
 
