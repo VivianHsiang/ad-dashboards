@@ -64,19 +64,19 @@ def add_header(ops, slide_id, title, tag, dark=False):
     tag_fg = "#FFFFFF" if dark else "#1D4ED8"
     ops.append({
         "op": "add-textbox", "slide": slide_id, "text": title,
-        "x": 30, "y": 16, "width": 520, "height": 34,
-        "font_size": 20, "bold": True, "color": fg, "font_family": FONT,
+        "x": 30, "y": 14, "width": 470, "height": 34,
+        "font_size": 18, "bold": True, "color": fg, "font_family": FONT,
     })
     ops.append({
         "op": "add-textbox", "slide": slide_id, "text": tag,
-        "x": 555, "y": 19, "width": 135, "height": 24,
-        "font_size": 9, "bold": True, "color": tag_fg,
+        "x": 505, "y": 17, "width": 185, "height": 26,
+        "font_size": 8.5, "bold": True, "color": tag_fg,
         "background_color": tag_bg, "font_family": FONT,
         "alignment": "center", "content_alignment": "MIDDLE",
     })
     ops.append({
         "op": "add-shape", "slide": slide_id, "shape_type": "RECTANGLE",
-        "x": 30, "y": 53, "width": 660, "height": 2, "background_color": bar_c,
+        "x": 30, "y": 51, "width": 660, "height": 2, "background_color": bar_c,
     })
 
 
@@ -265,25 +265,25 @@ def build_batch_ops(data, slide_ids):
     ops.append({"op": "set-background", "slide": s3, "color": "#F8FAFC"})
     add_header(ops, s3, "品牌全年投放排行（優先檢視高投放品牌）", f"Top 4 佔花費 {top4_share:.1f}%")
     op_suffix = {
-        "法國皇家": "（品牌指定廣告代理商操作）",
-        "飛利浦": "（品牌自操）",
+        "法國皇家": " [指定廣代]",
+        "飛利浦": " [品牌自操]",
     }
     brand_rows = [
-        [f"#{i} {b['brand']}{op_suffix.get(b['brand'], '')}", " / ".join(b["sources"]), fmt_curr(b["spend"]),
+        [f"#{i} {b['brand']}{op_suffix.get(b['brand'], '')}", " / ".join(b["sources"]).replace("廣代 TAmedia", "TAmedia").replace("momo RMN", "RMN"), fmt_curr(b["spend"]),
          f"{b['spend_share']:.1f}%", fmt_curr(b["gmv"]), f"{b['orders']:,}", fmt_roas(b["roas"])]
         for i, b in enumerate(by_brand, 1)
     ]
     add_table_ops(
         ops, s3, "TBL_BRAND",
-        ["品牌排名", "投放來源", "總花費", "占比", "營收 GMV", "訂單數", "ROAS"],
-        brand_rows, x=30, y=64, w=660, h=242, font_size=8.5,
+        ["品牌排名", "來源", "總花費", "占比", "營收 GMV", "訂單數", "ROAS"],
+        brand_rows, x=30, y=58, w=660, h=225, font_size=7.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s3,
-        "text": f"📌 高投放聚焦：前四大品牌（法國皇家、特福、飛利浦、THREE）合計佔總花費 {top4_share:.1f}%。法國皇家（ROAS {rc['roas']:.2f}）與飛利浦（ROAS {philips['roas']:.2f}）為高投報主力；特福（{tefal['roas']:.2f}）與 THREE（{three['roas']:.2f}）列為優先優化項目。",
-        "x": 30, "y": 318, "width": 660, "height": 52,
-        "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF",
-        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 135,
+        "text": f"📌 高投放聚焦：Top 4（法國皇家、特福、飛利浦、THREE）佔總花費 {top4_share:.1f}%。法國皇家（品牌指定廣告代理商操作，ROAS {rc['roas']:.2f}）與飛利浦（品牌自操，ROAS {philips['roas']:.2f}）為主力引擎；特福（{tefal['roas']:.2f}）與 THREE（{three['roas']:.2f}）優先優化。",
+        "x": 30, "y": 328, "width": 660, "height": 48,
+        "font_size": 9, "color": "#1E293B", "background_color": "#EFF6FF",
+        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 125,
     })
     add_footer(ops, s3, "同品牌寄倉與買斷已合併計算，細分拆解詳見第 6–7 頁", 3)
 
@@ -294,7 +294,7 @@ def build_batch_ops(data, slide_ids):
     ops.append({"op": "set-background", "slide": s4, "color": "#F8FAFC"})
     add_header(ops, s4, "全年月份投放趨勢 × 電商檔期與促銷對照", "月度總表 × 大檔檢視")
     mo_rows = [
-        [m["month"], m["campaign_short"],
+        [m["month"], m["campaign_short"][:6],
          fmt_wan(m["spend_by_source"].get("momo RMN", 0)),
          fmt_wan(m["spend_by_source"].get("廣代 TAmedia", 0)),
          fmt_wan(m["spend_by_source"].get("Meta 廣告", 0)),
@@ -303,15 +303,15 @@ def build_batch_ops(data, slide_ids):
     ]
     add_table_ops(
         ops, s4, "TBL_MONTH",
-        ["月份", "主要檔期", "RMN 花費", "廣代花費", "Meta 花費", "月總花費", "月 GMV", "月 ROAS"],
-        mo_rows, x=30, y=62, w=660, h=258, font_size=8,
+        ["月份", "檔期", "RMN", "廣代", "Meta", "月總花費", "月 GMV", "ROAS"],
+        mo_rows, x=30, y=56, w=660, h=242, font_size=7.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s4,
-        "text": f"📌 檔期洞察：單月花費高峰為 {peak_spend_mo['month']}（{peak_spend_mo['campaign_short']}，{fmt_wan(peak_spend_mo['spend'])}）；ROAS 高峰為 {peak_roas_mo['month']}（{peak_roas_mo['campaign_short']}，ROAS {peak_roas_mo['roas']:.2f}）。5 月母親節、6 月 618 與 11 月雙11 三大促銷節點顯著放大營收。",
-        "x": 30, "y": 328, "width": 660, "height": 46,
-        "font_size": 9.5, "color": "#1E293B", "background_color": "#EFF6FF",
-        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 130,
+        "text": f"📌 檔期洞察：單月花費高峰為 {peak_spend_mo['month']}（{peak_spend_mo['campaign_short']}，{fmt_wan(peak_spend_mo['spend'])}）；ROAS 高峰為 {peak_roas_mo['month']}（{peak_roas_mo['campaign_short']}，ROAS {peak_roas_mo['roas']:.2f}）。5 月母親節、6 月 618 與 11 月雙11 顯著放大營收。",
+        "x": 30, "y": 334, "width": 660, "height": 42,
+        "font_size": 9, "color": "#1E293B", "background_color": "#EFF6FF",
+        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 120,
     })
     add_footer(ops, s4, "檔期設定可於 config/campaigns.json 隨時增補品牌專屬活動", 4)
 
@@ -337,14 +337,14 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s5, "TBL_RC",
         ["關鍵月份", "對應檔期", "月預算", "實際花費", "營收 GMV", "訂單數", "CVR", "ROAS"],
-        rc_rows, x=30, y=150, w=660, h=156, font_size=9,
+        rc_rows, x=30, y=144, w=660, h=148, font_size=8.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s5,
         "text": "📌 洞察：5 月母親節創單月花費高峰（$39.2萬，GMV $702萬）；7–10 月收斂預算仍維持 ROAS 18–25；11 月雙11 僅花 $16.4萬即創造 $817.6萬 GMV（ROAS 49.75、CVR 50.2%），寵物囤貨大檔爆發力極強。",
-        "x": 30, "y": 318, "width": 660, "height": 52,
-        "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF",
-        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 135,
+        "x": 30, "y": 324, "width": 660, "height": 50,
+        "font_size": 9.5, "color": "#1E293B", "background_color": "#EFF6FF",
+        "font_family": FONT, "content_alignment": "MIDDLE", "line_spacing": 130,
     })
     add_footer(ops, s5, "高投放品牌深潛：法國皇家（完整 11 個月數據詳見互動式 Dashboard）", 5)
 
@@ -370,22 +370,22 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s6, "TBL_TEFAL",
         ["細分管道", "花費", "GMV", "ROAS"],
-        tefal_rows, x=30, y=96, w=320, h=126, font_size=9,
+        tefal_rows, x=30, y=94, w=320, h=110, font_size=8.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s6,
         "text": "• 寄倉與買斷 RMN ROAS 約 4.8–5.3，618（$11萬）與雙11（$13.8萬）為兩大高峰。\n• 雙11 另投入 $9.8萬 Meta 代操導流（氣炸鍋／火氧機，CPC 僅 $1.6），因無站內歸因拉低帳面 ROAS。",
-        "x": 30, "y": 234, "width": 320, "height": 130,
-        "font_size": 10, "color": "#334155", "background_color": "#FFFFFF",
-        "font_family": FONT, "line_spacing": 145,
+        "x": 30, "y": 248, "width": 320, "height": 122,
+        "font_size": 9.5, "color": "#334155", "background_color": "#FFFFFF",
+        "font_family": FONT, "line_spacing": 135,
     })
 
     # Right: Philips
     ops.append({
         "op": "add-textbox", "slide": s6,
         "text": f"⚡ 飛利浦（花費 #3｜品牌自操｜ROAS {philips['roas']:.2f}）",
-        "x": 370, "y": 66, "width": 320, "height": 26,
-        "font_size": 11.5, "bold": True, "color": "#059669", "font_family": FONT,
+        "x": 370, "y": 64, "width": 320, "height": 26,
+        "font_size": 11, "bold": True, "color": "#059669", "font_family": FONT,
     })
     philips_rows = [
         [bd["source_detail"].replace("momo RMN", "RMN"),
@@ -395,14 +395,14 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s6, "TBL_PHILIPS",
         ["細分管道", "花費", "GMV", "ROAS"],
-        philips_rows, x=370, y=96, w=320, h=126, font_size=9, header_bg="#047857",
+        philips_rows, x=370, y=94, w=320, h=110, font_size=8.5, header_bg="#047857",
     )
     ops.append({
         "op": "add-textbox", "slide": s6,
-        "text": "• 寄倉表現極度亮眼：全年 ROAS 近 30，11 月雙11 單月更創下 ROAS 51.89、GMV $603.5萬。\n• 買斷帳戶 ROAS 亦達 9.5+（11 月衝上 25.28），建議後續大檔優先加碼寄倉主力品預算。",
-        "x": 370, "y": 234, "width": 320, "height": 130,
-        "font_size": 10, "color": "#334155", "background_color": "#FFFFFF",
-        "font_family": FONT, "line_spacing": 145,
+        "text": "• 操作權責：飛利浦廣告由品牌自操。\n• 寄倉表現極度亮眼：全年 ROAS 近 30，11 月雙11 單月更創下 ROAS 51.89、GMV $603.5萬。\n• 買斷帳戶 ROAS 亦達 9.5+（11 月衝上 25.28），建議後續大檔優先加碼寄倉主力品預算。",
+        "x": 370, "y": 248, "width": 320, "height": 122,
+        "font_size": 9.5, "color": "#334155", "background_color": "#FFFFFF",
+        "font_family": FONT, "line_spacing": 135,
     })
     add_footer(ops, s6, "高投放品牌深潛：特福 & 飛利浦", 6)
 
@@ -427,21 +427,21 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s7, "TBL_THREE",
         ["管道", "花費", "GMV", "訂單", "ROAS"],
-        three_rows, x=30, y=96, w=320, h=110, font_size=9,
+        three_rows, x=30, y=94, w=320, h=104, font_size=8.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s7,
         "text": "• momo RMN ROAS 達 6.32，為廣代 TAmedia CPAS（1.23）的 5 倍以上。\n• 5–9 月曾暫停 RMN，10–11 月重啟後立即回穩 ROAS 6.4；建議維持 RMN 常態盤，CPAS 則精簡低效新客受眾。",
-        "x": 30, "y": 220, "width": 320, "height": 144,
-        "font_size": 10, "color": "#334155", "background_color": "#FFFFFF",
-        "font_family": FONT, "line_spacing": 145,
+        "x": 30, "y": 248, "width": 320, "height": 122,
+        "font_size": 9.5, "color": "#334155", "background_color": "#FFFFFF",
+        "font_family": FONT, "line_spacing": 135,
     })
 
     ops.append({
         "op": "add-textbox", "slide": s7,
         "text": f"💧 AESTURA 璦絲特蘭（總花費 {fmt_wan(aestura['spend'])}｜ROAS {aestura['roas']:.2f}）",
-        "x": 370, "y": 66, "width": 320, "height": 26,
-        "font_size": 12, "bold": True, "color": "#1E3A8A", "font_family": FONT,
+        "x": 370, "y": 64, "width": 320, "height": 26,
+        "font_size": 11.5, "bold": True, "color": "#1E3A8A", "font_family": FONT,
     })
     aest_rows = [
         [bd["source_detail"].replace("廣代 TAmedia", "TAmedia").replace("momo RMN", "RMN"),
@@ -451,14 +451,14 @@ def build_batch_ops(data, slide_ids):
     add_table_ops(
         ops, s7, "TBL_AEST",
         ["管道", "花費", "GMV", "訂單", "ROAS"],
-        aest_rows, x=370, y=96, w=320, h=126, font_size=9,
+        aest_rows, x=370, y=94, w=320, h=110, font_size=8.5,
     )
     ops.append({
         "op": "add-textbox", "slide": s7,
         "text": "• 1–4 月同期操作實測：momo RMN ROAS 8.86 ＞ TAmedia 1P 3.16 ＞ TAmedia 3P 0.95。\n• 3P 館轉換偏弱（2 月、4 月均為 0 筆訂單），後續若重啟廣代建議集中 1P 旗艦館與舊客／競品受眾。",
-        "x": 370, "y": 234, "width": 320, "height": 130,
-        "font_size": 10, "color": "#334155", "background_color": "#FFFFFF",
-        "font_family": FONT, "line_spacing": 145,
+        "x": 370, "y": 248, "width": 320, "height": 122,
+        "font_size": 9.5, "color": "#334155", "background_color": "#FFFFFF",
+        "font_family": FONT, "line_spacing": 135,
     })
     add_footer(ops, s7, "跨來源比較：RMN 主攻站內收割，TAmedia CPAS 需嚴控受眾與 CPC", 7)
 
